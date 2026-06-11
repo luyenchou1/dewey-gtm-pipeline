@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="robots" content="noindex, nofollow">
+<title>DeweyLearn — Pipeline (External)</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1a1a;
+  --paper: #f4f1ea;
+  --paper-warm: #ebe6d9;
+  --accent: #c8472b;
+  --gold: #b8893a;
+  --olive: #6b6f3b;
+  --muted: #8c8c8c;
+  --rule: #d6d2c7;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 32px 24px 80px;
+  font-family: "Inter Tight", system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.5;
+}
+.wrap { max-width: 1200px; margin: 0 auto; }
+
+.kicker {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+h1 {
+  font-family: "Fraunces", serif;
+  font-weight: 500;
+  font-size: 48px;
+  margin: 0 0 12px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+h1 em { font-style: italic; color: var(--accent); }
+.subtitle {
+  font-size: 16px;
+  color: var(--muted);
+  font-style: italic;
+  margin-bottom: 8px;
+}
+.timestamp {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ─────── Tab navigation ─────── */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 32px 0 0;
+  border-bottom: 2px solid var(--rule);
+}
+.tab-btn {
+  background: transparent;
+  border: none;
+  padding: 14px 28px;
+  font-family: "Inter Tight", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  letter-spacing: 0.01em;
+  transition: color 0.15s, border-color 0.15s;
+}
+.tab-btn:hover { color: var(--ink); }
+.tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.tab-btn .tab-sub {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  font-family: "JetBrains Mono", monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.tab-btn.active .tab-sub { color: var(--accent); opacity: 0.7; }
+
+.view { display: none; margin-top: 28px; }
+.view.active { display: block; }
+
+/* ─────── Cards / blocks ─────── */
+.card {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 28px 32px;
+  margin-top: 24px;
+  box-shadow: 0 1px 2px rgba(26,26,26,0.03);
+}
+.card-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.card-title {
+  font-family: "Fraunces", serif;
+  font-weight: 500;
+  font-size: 28px;
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+}
+.card-title em { font-style: italic; color: var(--accent); }
+.card-sub {
+  color: var(--muted);
+  font-style: italic;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+.card-foot {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.card-foot > span { display: block; margin: 4px 0; }
+.legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+/* ─────── Pipeline view: deal cards ─────── */
+.pipeline-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.summary-tile {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 18px 22px;
+}
+.summary-tile.accent { border-left: 4px solid var(--accent); }
+.summary-tile.lead   { background: var(--paper-warm); border-style: dashed; }
+.summary-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.summary-tile.accent .summary-label { color: var(--accent); }
+.summary-tile.lead   .summary-label { color: var(--gold); }
+.summary-value {
+  font-family: "Fraunces", serif;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.summary-tile.accent .summary-value { color: var(--accent); }
+.summary-sub {
+  font-size: 11px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.stage-section { margin-top: 32px; }
+.stage-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.stage-header-title {
+  font-family: "Fraunces", serif;
+  font-size: 22px;
+  font-weight: 500;
+}
+.stage-header-title .stage-num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-right: 8px;
+  letter-spacing: 0.1em;
+}
+.stage-header-meta {
+  font-size: 11px;
+  font-family: "JetBrains Mono", monospace;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+.stage-header-meta strong { color: var(--ink); font-weight: 600; }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.deal-card {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.deal-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 14px rgba(26,26,26,0.08);
+  transform: translateY(-1px);
+}
+.deal-card.signed {
+  border-left: 4px solid var(--olive);
+}
+.deal-card-name {
+  font-family: "Fraunces", serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.deal-card-description {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--muted);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.deal-card-name .signed-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--olive);
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.deal-card-value {
+  font-family: "Fraunces", serif;
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--accent);
+  line-height: 1;
+}
+.deal-card.signed .deal-card-value { color: var(--olive); }
+.deal-card-value-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.deal-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted);
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule);
+  margin-top: auto;
+}
+.dt-chip {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 11px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.dt-chip.standard { background: #EBE6D9; color: #6B6F3B; }
+.dt-chip.channel  { background: #FFE4C2; color: #8A4A2B; }
+
+.lead-card {
+  background: rgba(184,137,58,0.06);
+  border: 1px dashed var(--gold);
+  border-radius: 6px;
+  padding: 14px 16px;
+  font-size: 13px;
+}
+.lead-card-name { font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.lead-card-type {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  color: var(--gold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.lead-explainer {
+  background: rgba(184,137,58,0.08);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 4px 4px 0;
+  padding: 14px 18px;
+  margin: 18px 0;
+}
+.lead-explainer-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.lead-explainer-body { font-size: 12px; color: var(--ink); line-height: 1.55; }
+
+/* ─────── Dashboard view ─────── */
+.hero {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.tile {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 20px 22px;
+}
+.tile.accent { border-left: 4px solid var(--accent); }
+.tile.muted  { background: var(--paper-warm); border-style: dashed; }
+.tile-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.tile.accent .tile-label { color: var(--accent); }
+.tile-value {
+  font-family: "Fraunces", serif;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.tile.accent .tile-value { color: var(--accent); }
+.tile.year-tile { border-top: 3px solid var(--gold); }
+.tile-sub { font-size: 11px; color: var(--muted); font-style: italic; }
+.tile-sub .growth-arrow {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  font-style: normal;
+  color: var(--olive);
+  background: rgba(107,111,59,0.1);
+  padding: 1px 6px;
+  border-radius: 3px;
+  letter-spacing: 0.02em;
+  margin-right: 4px;
+}
+
+/* Locked year-$ cells (read-only, edited in workbook) */
+.yr-locked {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 12px 14px;
+}
+.yr-locked-26 { color: var(--muted); }
+.yr-locked-28 { color: var(--accent); }
+
+/* Derived YoY display cell */
+.implied-yoy {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.02em;
+  background: rgba(107,111,59,0.1);
+  color: var(--olive);
+}
+.implied-yoy.negative { background: rgba(200,71,43,0.1); color: var(--accent); }
+
+/* Per-deal growth table */
+.growth-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+.growth-table th {
+  background: var(--ink);
+  color: white;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding: 10px 12px;
+  text-align: left;
+}
+.growth-table th.right { text-align: right; }
+.growth-table th.yr { border-left: 1px dashed rgba(255,255,255,0.18); }
+.growth-table th .yr-sub {
+  display: block;
+  font-size: 8px;
+  color: rgba(255,255,255,0.6);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.growth-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+  vertical-align: middle;
+}
+.growth-table td.right {
+  text-align: right;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 600;
+}
+.growth-table td.yr-cell { border-left: 1px dashed var(--rule); }
+.growth-table td.yr-26 { color: var(--muted); }
+.growth-table td.yr-27 { color: var(--ink); }
+.growth-table td.yr-28 { color: var(--accent); }
+.growth-table tfoot td {
+  background: rgba(200,71,43,0.05);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 14px 12px;
+  border-top: 2px solid var(--ink);
+}
+.growth-table .deal-cell { font-weight: 600; font-size: 14px; }
+.growth-table .deal-cell .signed-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--olive);
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.growth-table .type-cell .dt-chip { font-size: 10px; padding: 2px 8px; }
+.growth-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 220px;
+}
+.growth-cell input[type="range"] { flex: 1; min-width: 100px; }
+.growth-cell .growth-readout {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 38px;
+  text-align: right;
+  font-size: 13px;
+}
+
+/* Pipeline view extra charts */
+.mini-chart-card {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 22px 28px;
+  margin-top: 24px;
+}
+.mini-chart-card-wide { padding: 26px 32px; }
+.mini-chart-card .card-eyebrow { margin-bottom: 4px; }
+.mini-chart-title {
+  font-family: "Fraunces", serif;
+  font-size: 22px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.mini-chart-title em { font-style: italic; color: var(--accent); }
+.mini-chart-sub {
+  font-size: 12px;
+  color: var(--muted);
+  font-style: italic;
+  margin-bottom: 18px;
+}
+
+/* Pricing explainer (Dashboard only) */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 16px;
+}
+.pricing-box {
+  padding: 18px 20px;
+  border-radius: 6px;
+  border: 1px solid var(--rule);
+}
+.pricing-box.standard {
+  background: rgba(107,111,59,0.04);
+  border-left: 4px solid var(--olive);
+}
+.pricing-box.channel {
+  background: rgba(200,71,43,0.04);
+  border-left: 4px solid var(--accent);
+}
+.pricing-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.pricing-box.standard .pricing-eyebrow { color: var(--olive); }
+.pricing-box.channel  .pricing-eyebrow { color: var(--accent); }
+.pricing-name {
+  font-family: "Fraunces", serif;
+  font-size: 17px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+.pricing-equation {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: white;
+  padding: 9px 12px;
+  border-radius: 4px;
+  margin: 8px 0;
+}
+.pricing-desc {
+  font-size: 12.5px;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+@media (max-width: 800px) {
+  .hero { grid-template-columns: repeat(2, 1fr); }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .pipeline-summary { grid-template-columns: 1fr; }
+  .modal { width: 94%; padding: 28px 22px; }
+  .modal-detail-grid { grid-template-columns: 1fr; }
+  .modal-year-grid { grid-template-columns: 1fr; }
+}
+
+/* ─────── Deal detail modal ─────── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(26,26,26,0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  z-index: 1000;
+  padding: 60px 20px;
+  overflow-y: auto;
+  animation: modalFadeIn 0.18s ease-out;
+}
+.modal-backdrop.open { display: flex; }
+@keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  position: relative;
+  background: var(--paper);
+  border-radius: 8px;
+  width: 100%;
+  max-width: 760px;
+  padding: 36px 40px 32px;
+  box-shadow: 0 20px 50px rgba(26,26,26,0.25);
+  animation: modalSlideUp 0.22s ease-out;
+}
+@keyframes modalSlideUp {
+  from { transform: translateY(12px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 4px;
+  transition: background 0.12s, color 0.12s;
+}
+.modal-close:hover { background: rgba(26,26,26,0.06); color: var(--ink); }
+
+.modal-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.modal-title {
+  font-family: "Fraunces", serif;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  margin: 0 0 6px;
+}
+.modal-title .signed-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: var(--olive);
+  border-radius: 50%;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+.modal-stage-line {
+  font-size: 14px;
+  color: var(--muted);
+  font-style: italic;
+  margin-bottom: 22px;
+}
+.modal-stage-line strong { font-style: normal; font-weight: 600; color: var(--ink); }
+
+.modal-description {
+  background: white;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+.modal-section {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 20px 22px;
+  margin-bottom: 14px;
+}
+.modal-section-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.modal-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px 24px;
+}
+.modal-field { display: flex; flex-direction: column; gap: 3px; }
+.modal-field-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.modal-field-value {
+  font-family: "Inter Tight", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.modal-field-value.money {
+  font-family: "Fraunces", serif;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--accent);
+}
+.modal-year-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.modal-year-tile {
+  padding: 14px 16px;
+  background: var(--paper-warm);
+  border-radius: 5px;
+  border-left: 3px solid var(--gold);
+}
+.modal-year-tile.y28 { border-left-color: var(--accent); }
+.modal-year-tile.y26 { border-left-color: var(--muted); background: rgba(140,140,140,0.06); }
+.modal-year-tile-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.modal-year-tile-value {
+  font-family: "Fraunces", serif;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.modal-year-tile.y28 .modal-year-tile-value { color: var(--accent); }
+.modal-year-tile-sub {
+  font-size: 10px;
+  color: var(--muted);
+  font-style: italic;
+}
+.modal-yoy-line {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+  font-style: italic;
+}
+.modal-yoy-line .implied-yoy { margin-left: 6px; }
+
+.modal-type-explainer {
+  background: rgba(200,71,43,0.04);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 4px 4px 0;
+  padding: 12px 14px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.modal-type-explainer.standard {
+  background: rgba(107,111,59,0.04);
+  border-left-color: var(--olive);
+}
+.modal-type-explainer strong { font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="kicker">DeweyLearn · Pipeline overview</div>
+  <h1>The shape of the <em>pipeline</em>.</h1>
+  <div class="subtitle">Deal-by-deal, calendar-year forecast, signed vs. anticipated.</div>
+  <div class="timestamp" id="timestamp">—</div>
+
+  <!-- Tab nav -->
+  <div class="tabs">
+    <button class="tab-btn active" data-view="pipeline">
+      Pipeline
+      <span class="tab-sub">Deals by stage</span>
+    </button>
+    <button class="tab-btn" data-view="dashboard">
+      Dashboard
+      <span class="tab-sub">Financial visuals · adjustable</span>
+    </button>
+  </div>
+
+  <!-- ═════════ PIPELINE VIEW ═════════ -->
+  <div class="view active" id="view-pipeline">
+
+    <div class="pipeline-summary" id="pipelineSummary"></div>
+
+    <!-- Pipeline funnel (full width) -->
+    <div class="mini-chart-card mini-chart-card-wide">
+      <div class="card-eyebrow">Pipeline shape</div>
+      <div class="mini-chart-title">By <em>stage</em>.</div>
+      <div class="mini-chart-sub">Count and anticipated ARR at each stage. Stage 2 Leads shown for context — not counted in pipeline $.</div>
+      <div id="stageFunnel"></div>
+    </div>
+
+    <div class="lead-explainer">
+      <div class="lead-explainer-title">A note on what's NOT counted</div>
+      <div class="lead-explainer-body">
+        The pipeline value here covers deals at Stage 3 and beyond — Demo, Scoping, Contract Negotiation,
+        Implementation, and Customer. <strong>Lead-stage opportunities are tracked but not yet sized</strong>:
+        we don't put a dollar on a deal until scope tightens. Leads are listed in a separate section below
+        so nothing's hidden. As they convert into the dollar-bearing pipeline, the totals move up.
+      </div>
+    </div>
+
+    <div id="pipelineStages"></div>
+
+    <div class="stage-section">
+      <div class="stage-header">
+        <div class="stage-header-title">
+          <span class="stage-num">STAGE 2</span>Leads
+        </div>
+        <div class="stage-header-meta" id="leadsMeta">—</div>
+      </div>
+      <div class="card-grid" id="leadsGrid"></div>
+    </div>
+
+  </div>
+
+  <!-- ═════════ DASHBOARD VIEW ═════════ -->
+  <div class="view" id="view-dashboard">
+
+    <div class="hero" id="dashboardHero"></div>
+
+    <!-- Per-customer revenue table -->
+    <div class="card">
+      <div class="card-eyebrow">Forecast · per customer, per year</div>
+      <h2 class="card-title">Annual revenue, <em>per customer</em>.</h2>
+      <div class="card-sub">Expected revenue per deal for 2026, 2027, and 2028 — sourced from the workbook (columns Revenue&nbsp;2026 / 2027 / 2028 on the Deals tab). Channel partners often won't grow linearly, so each year is independent rather than a single growth %. The implied YoY between 2027 → 2028 is shown for context only.</div>
+
+      <table class="growth-table">
+        <thead>
+          <tr>
+            <th>Deal</th>
+            <th>Type</th>
+            <th class="right">Base ARR</th>
+            <th class="right yr">2026 <span class="yr-sub">$ amortized</span></th>
+            <th class="right yr">2027 <span class="yr-sub">$ full year</span></th>
+            <th class="right yr">2028 <span class="yr-sub">$ projected</span></th>
+            <th class="right">Implied YoY <span class="yr-sub">27 → 28</span></th>
+          </tr>
+        </thead>
+        <tbody id="growthTableBody"></tbody>
+        <tfoot id="growthTableFoot"></tfoot>
+      </table>
+    </div>
+
+    <!-- Calendar year chart -->
+    <div class="card">
+      <div class="card-eyebrow">Forecast · calendar year</div>
+      <h2 class="card-title">Anticipated revenue, <em>by year</em>.</h2>
+      <div class="card-sub">Base case per deal, allocated to 2026 / 2027 / 2028. YoY growth applied to customer years 2+ at the rate above.</div>
+      <div id="yearChart"></div>
+      <div class="card-foot">
+        <span><span class="legend-dot" style="background:#6B6F3B;"></span><strong>Standard</strong> · direct customer · platform fee + usage</span>
+        <span><span class="legend-dot" style="background:#8A4A2B;"></span><strong>Channel / reseller / strategic</strong> · partner-mediated · larger upside, non-linear growth</span>
+        <span>2026 prorates by close month. 2027 is each deal's first full revenue year. 2028 reflects the hard $ entered per-deal above. Each bar updates live as you adjust the per-deal table.</span>
+      </div>
+    </div>
+
+    <!-- Vertical mix -->
+    <div class="card">
+      <div class="card-eyebrow">Vertical mix · sector concentration</div>
+      <h2 class="card-title">Where the pipeline <em>lives</em>.</h2>
+      <div class="card-sub">Pipeline $ split by sector — answers the "are you concentrated in one vertical?" question. Pipeline only; lead-stage conversations into K-12 and Research are tracked but not sized.</div>
+      <div id="verticalMix"></div>
+      <div class="card-foot">
+        <span><span class="legend-dot" style="background:#B8893A;"></span><strong>Workforce & Higher Ed</strong> · OPMs, online universities, workforce training</span>
+        <span><span class="legend-dot" style="background:#6B6F3B;"></span><strong>Clinical & Healthcare</strong> · nursing, allied health, clinical supervision</span>
+        <span><span class="legend-dot" style="background:#6B8FB8;"></span><strong>K-12</strong> · school districts, teacher prep, classroom assessment</span>
+        <span><span class="legend-dot" style="background:#8A6FA8;"></span><strong>Research & Learning Science</strong> · foundations, research labs, learning-science orgs</span>
+      </div>
+    </div>
+
+    <!-- Pricing model explainer -->
+    <div class="card">
+      <div class="card-eyebrow">Commercial model</div>
+      <h2 class="card-title">How we <em>price</em>.</h2>
+      <div class="card-sub">Two structures depending on deal type. Both carry strong gross margins; channel trades platform fee for distribution leverage.</div>
+      <div class="pricing-grid">
+        <div class="pricing-box standard">
+          <div class="pricing-eyebrow">Standard</div>
+          <div class="pricing-name">Direct customer engagement</div>
+          <div class="pricing-equation">Annual ARR = Platform fee + Usage</div>
+          <div class="pricing-desc">A predictable annual platform fee anchors the relationship, with consumption-based usage scaling alongside the customer's adoption. Margins are highest here. Expansion comes from depth — more assessments, more cohorts, more programs.</div>
+        </div>
+        <div class="pricing-box channel">
+          <div class="pricing-eyebrow">Channel / reseller / strategic</div>
+          <div class="pricing-name">Partner-mediated engagement</div>
+          <div class="pricing-equation">Annual ARR = Base platform fee &nbsp;+&nbsp; (per-client platform fee × clients) &nbsp;+&nbsp; Usage</div>
+          <div class="pricing-desc">A smaller base platform fee lowers the partner's upfront cost so we can prove value fast. As the partner brings each of their downstream clients onboard, an additional per-client platform fee stacks on top — and usage rates run higher than in a direct deal. Lower entry, higher ceiling: starts smaller than a Standard deal but compounds faster as the partner's client base grows.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═════════ DEAL DETAIL MODAL ═════════ -->
+<div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const DATA = {"today":"June 9, 2026","pipeline":[{"id":"d_midwestern","name":"Midwestern University","stageId":4,"stageLabel":"Scoping","stageSub":"requirements + commercial scoping","external_type":"Standard (platform + usage)","vertical":"clinical","vertical_label":"Clinical & Healthcare","anticipated":400000,"isSigned":false,"contract_start":"2026-08-01","yoy_growth":0.15,"term_years":1,"description":"","value_2026":166667.0,"value_2027":400000.0,"value_2028":460000.0},{"id":"d_presence","name":"Presence","stageId":3,"stageLabel":"Demo","stageSub":"prototype demo \u00b7 evaluating fit","external_type":"Standard (platform + usage)","vertical":"clinical","vertical_label":"Clinical & Healthcare","anticipated":200000,"isSigned":false,"contract_start":"2026-09-01","yoy_growth":0.15,"term_years":1,"description":"","value_2026":66667.0,"value_2027":200000.0,"value_2028":230000.0},{"id":"d_pearson_clin","name":"Pearson \u2014 Clinical Assessment","stageId":3,"stageLabel":"Demo","stageSub":"prototype demo \u00b7 evaluating fit","external_type":"Channel / reseller / strategic","vertical":"clinical","vertical_label":"Clinical & Healthcare","anticipated":250000,"isSigned":false,"contract_start":"2026-07-01","yoy_growth":0.25,"term_years":1,"description":"","value_2026":125000.0,"value_2027":250000.0,"value_2028":312500.0},{"id":"d_pennfoster","name":"Penn Foster (Vet Tech)","stageId":4,"stageLabel":"Scoping","stageSub":"requirements + commercial scoping","external_type":"Channel / reseller / strategic","vertical":"workforce","vertical_label":"Workforce & Higher Ed","anticipated":600000,"isSigned":false,"contract_start":"2026-07-15","yoy_growth":0.15,"term_years":1,"description":"","value_2026":300000.0,"value_2027":600000.0,"value_2028":690000.0},{"id":"d_wcu","name":"WCU / ACC (Catalysis)","stageId":4,"stageLabel":"Scoping","stageSub":"requirements + commercial scoping","external_type":"Channel / reseller / strategic","vertical":"clinical","vertical_label":"Clinical & Healthcare","anticipated":350000,"isSigned":false,"contract_start":"2026-07-15","yoy_growth":0.15,"term_years":1,"description":"","value_2026":175000.0,"value_2027":350000.0,"value_2028":402500.0},{"id":"d_escoffier","name":"Triumph / Escoffier","stageId":5,"stageLabel":"Contract Negotiation","stageSub":"terms agreed, papering","external_type":"Standard (platform + usage)","vertical":"workforce","vertical_label":"Workforce & Higher Ed","anticipated":1800000,"isSigned":false,"contract_start":"2026-06-01","yoy_growth":0.35,"term_years":3,"description":"","value_2026":1050000.0,"value_2027":1800000.0,"value_2028":2430000.0},{"id":"d_riverside","name":"Riverside Insights","stageId":5,"stageLabel":"Contract Negotiation","stageSub":"terms agreed, papering","external_type":"Standard (platform + usage)","vertical":"clinical","vertical_label":"Clinical & Healthcare","anticipated":600000,"isSigned":false,"contract_start":"2026-06-15","yoy_growth":0.15,"term_years":2,"description":"","value_2026":350000.0,"value_2027":600000.0,"value_2028":690000.0},{"id":"d_bcg","name":"BCG U","stageId":5,"stageLabel":"Contract Negotiation","stageSub":"terms agreed, papering","external_type":"Channel / reseller / strategic","vertical":"workforce","vertical_label":"Workforce & Higher Ed","anticipated":550000,"isSigned":false,"contract_start":"2026-07-01","yoy_growth":0.5,"term_years":1,"description":"","value_2026":275000.0,"value_2027":550000.0,"value_2028":825000.0},{"id":"d_momentum","name":"Momentum Modalities","stageId":6,"stageLabel":"Implementation","stageSub":"signed \u00b7 deploying","external_type":"Channel / reseller / strategic","vertical":"clinical","vertical_label":"Clinical & Healthcare","anticipated":500000,"isSigned":true,"contract_start":"2026-05-08","yoy_growth":0.25,"term_years":1,"description":"","value_2026":333333.0,"value_2027":500000.0,"value_2028":625000.0}],"leads":[{"id":"d_outbound_relay","name":"Relay Graduate School of Education","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Standard (platform + usage)","vertical":"workforce","vertical_label":"Workforce & Higher Ed","anticipated":0,"isSigned":false,"contract_start":"2027-01-13","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_t_chamberlainuniversity","name":"Chamberlain University","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Standard (platform + usage)","vertical":"clinical","vertical_label":"Clinical & Healthcare","anticipated":0,"isSigned":false,"contract_start":"TBD","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_t_rasmussenuniversity","name":"Rasmussen University","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Standard (platform + usage)","vertical":"clinical","vertical_label":"Clinical & Healthcare","anticipated":0,"isSigned":false,"contract_start":"TBD","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_outbound_2u","name":"2U / edX (channel)","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Channel / reseller / strategic","vertical":"workforce","vertical_label":"Workforce & Higher Ed","anticipated":0,"isSigned":false,"contract_start":"2026-11-14","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_apei","name":"APEI (American Public Education)","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Channel / reseller / strategic","vertical":"workforce","vertical_label":"Workforce & Higher Ed","anticipated":0,"isSigned":false,"contract_start":"2026-11-15","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_amplify","name":"Amplify","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Channel / reseller / strategic","vertical":"k12","vertical_label":"K-12","anticipated":0,"isSigned":false,"contract_start":"2026-11-15","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_asu","name":"Arizona State University (ASU)","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Standard (platform + usage)","vertical":"workforce","vertical_label":"Workforce & Higher Ed","anticipated":0,"isSigned":false,"contract_start":"2026-11-15","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_ascend","name":"Ascend Learning","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Channel / reseller / strategic","vertical":"clinical","vertical_label":"Clinical & Healthcare","anticipated":0,"isSigned":false,"contract_start":"2026-11-15","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_axim","name":"Axim Collaborative","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Channel / reseller / strategic","vertical":"research","vertical_label":"Research & Learning Science","anticipated":0,"isSigned":false,"contract_start":"2026-11-14","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_brisk","name":"Brisk Education","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Channel / reseller / strategic","vertical":"k12","vertical_label":"K-12","anticipated":0,"isSigned":false,"contract_start":"2026-11-14","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_czi","name":"CZI Learning Commons","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Channel / reseller / strategic","vertical":"research","vertical_label":"Research & Learning Science","anticipated":0,"isSigned":false,"contract_start":"2026-11-14","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_devry","name":"DeVry","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Standard (platform + usage)","vertical":"workforce","vertical_label":"Workforce & Higher Ed","anticipated":0,"isSigned":false,"contract_start":"2026-11-14","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_exxat","name":"Exxat","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Channel / reseller / strategic","vertical":"clinical","vertical_label":"Clinical & Healthcare","anticipated":0,"isSigned":false,"contract_start":"2026-11-15","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_jla","name":"Jewish Leadership Academy","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Standard (platform + usage)","vertical":"k12","vertical_label":"K-12","anticipated":0,"isSigned":false,"contract_start":"2026-11-15","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_lego","name":"Lego Foundation","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Channel / reseller / strategic","vertical":"research","vertical_label":"Research & Learning Science","anticipated":0,"isSigned":false,"contract_start":"2026-11-14","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_pearson_he","name":"Pearson \u2014 Higher Ed","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Channel / reseller / strategic","vertical":"workforce","vertical_label":"Workforce & Higher Ed","anticipated":0,"isSigned":false,"contract_start":"2026-11-14","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_uop","name":"University of Phoenix","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Channel / reseller / strategic","vertical":"workforce","vertical_label":"Workforce & Higher Ed","anticipated":0,"isSigned":false,"contract_start":"2026-11-14","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_uva","name":"University of Virginia","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Standard (platform + usage)","vertical":"workforce","vertical_label":"Workforce & Higher Ed","anticipated":0,"isSigned":false,"contract_start":"2026-11-15","yoy_growth":0.15,"term_years":1,"description":""},{"id":"d_pearson_ell","name":"Pearson \u2014 ELL","stageId":2,"stageLabel":"Lead","stageSub":"qualified conversation","external_type":"Channel / reseller / strategic","vertical":"workforce","vertical_label":"Workforce & Higher Ed","anticipated":0,"isSigned":false,"contract_start":"2026-10-15","yoy_growth":0.15,"term_years":1,"description":""}],"years":[2026,2027,2028],"defaultYoY":0.15};
+const COLOR_SIGNED = "#C8472B";
+const COLOR_ANT    = "#B8893A";
+const COLOR_STD    = "#6B6F3B";
+const COLOR_CHN    = "#8A4A2B";
+
+function fmtMoney(v) {
+  v = +v || 0;
+  if (Math.abs(v) >= 1_000_000) return "$" + (v/1_000_000).toFixed(2) + "M";
+  if (Math.abs(v) >= 1_000)     return "$" + Math.round(v/1_000) + "K";
+  return "$" + Math.round(v).toLocaleString();
+}
+function pad(n, w=2) { return String(n).padStart(w, "0"); }
+function parseDate(s) {
+  if (!s || typeof s !== "string" || s.length < 7) return null;
+  const y = parseInt(s.slice(0,4)), m = parseInt(s.slice(5,7));
+  if (isNaN(y) || isNaN(m)) return null;
+  return { y, m };
+}
+
+// ── Per-deal year-revenue state (hard $ per year per deal — sourced from workbook) ──
+const DEAL_YEAR = {};   // { dealId: { 2026: $, 2027: $, 2028: $ } }
+
+function defaultYearValue(deal, targetYear) {
+  // Used when a deal has no explicit value_YYYY field in the workbook.
+  const ann = +deal.anticipated || 0;
+  if (ann <= 0) return 0;
+  const cs = parseDate(deal.contract_start);
+  if (!cs) return 0;
+  const { y, m } = cs;
+  if (y > targetYear) return 0;
+  if (y === targetYear) {
+    const monthsRem = Math.max(0, 13 - m);
+    return ann * monthsRem / 12;
+  }
+  if (targetYear === y + 1) return ann;
+  const yoy = deal.yoy_growth ?? 0;
+  const growthYears = targetYear - y - 1;
+  return ann * Math.pow(1 + yoy, growthYears);
+}
+
+function initDealYear() {
+  for (const d of DATA.pipeline) {
+    DEAL_YEAR[d.id] = {};
+    for (const y of DATA.years) {
+      // Prefer explicit workbook value (e.g. value_2026); fall back to computed default
+      const explicit = d[`value_${y}`];
+      const v = (explicit !== undefined && explicit !== null) ? +explicit : defaultYearValue(d, y);
+      DEAL_YEAR[d.id][y] = Math.round(v || 0);
+    }
+  }
+}
+
+// Year contribution now simply reads from the per-deal year state
+function yearContribution(deal, targetYear) {
+  return DEAL_YEAR[deal.id]?.[targetYear] ?? 0;
+}
+
+// ── Renderers ──
+function renderTimestamp() {
+  document.getElementById("timestamp").textContent =
+    `As of ${DATA.today} · external view`;
+}
+
+function renderPipelineSummary() {
+  const pipelineTotal = DATA.pipeline.reduce((s,d) => s + (+d.anticipated||0), 0);
+  const contracted    = DATA.pipeline.filter(d=>d.isSigned).reduce((s,d) => s + (+d.anticipated||0), 0);
+  const avgDealSize   = DATA.pipeline.length > 0 ? pipelineTotal / DATA.pipeline.length : 0;
+  const html = `
+    <div class="summary-tile accent">
+      <div class="summary-label">Pipeline value</div>
+      <div class="summary-value">${fmtMoney(pipelineTotal)}</div>
+      <div class="summary-sub">${DATA.pipeline.length} dollar-bearing deals · excludes leads</div>
+    </div>
+    <div class="summary-tile">
+      <div class="summary-label">Avg deal size</div>
+      <div class="summary-value">${fmtMoney(avgDealSize)}</div>
+      <div class="summary-sub">Mean annual ARR across the ${DATA.pipeline.length} pipeline deals</div>
+    </div>
+    <div class="summary-tile">
+      <div class="summary-label">Contracted ARR</div>
+      <div class="summary-value">${fmtMoney(contracted)}</div>
+      <div class="summary-sub">Signed and deploying</div>
+    </div>
+    <div class="summary-tile lead">
+      <div class="summary-label">Active leads</div>
+      <div class="summary-value">${DATA.leads.length}</div>
+      <div class="summary-sub">Qualified conversations · not yet sized</div>
+    </div>
+  `;
+  document.getElementById("pipelineSummary").innerHTML = html;
+}
+
+function escapeHtml(s) {
+  if (s === undefined || s === null) return "";
+  return String(s).replace(/[&<>"']/g, function(c) {
+    if (c === '&') return '&amp;';
+    if (c === '<') return '&lt;';
+    if (c === '>') return '&gt;';
+    if (c === '"') return '&quot;';
+    return '&#39;';
+  });
+}
+
+function dealCard(d) {
+  const chipClass = d.external_type === "Standard (platform + usage)" ? "standard" : "channel";
+  const chipShort = chipClass === "standard" ? "Standard" : "Channel / Strategic";
+  const signedDot = d.isSigned ? '<span class="signed-dot" title="Signed"></span>' : '';
+  const descBlock = d.description
+    ? `<div class="deal-card-description">${escapeHtml(d.description)}</div>`
+    : '';
+  return `
+    <div class="deal-card${d.isSigned ? ' signed' : ''}" data-deal-id="${d.id}" tabindex="0" role="button" aria-label="View ${d.name} details">
+      <div class="deal-card-name">${signedDot}${d.name}</div>
+      ${descBlock}
+      <div>
+        <div class="deal-card-value">${fmtMoney(d.anticipated)}</div>
+        <div class="deal-card-value-label">Anticipated annual ARR</div>
+      </div>
+      <div class="deal-card-meta">
+        <span class="dt-chip ${chipClass}">${chipShort}</span>
+        <span>${d.contract_start === "TBD" ? "TBD" : "closes " + d.contract_start}</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderPipelineStages() {
+  // Group by stageId, descending so signed/customer shows first
+  const byStage = {};
+  for (const d of DATA.pipeline) {
+    if (!byStage[d.stageId]) byStage[d.stageId] = [];
+    byStage[d.stageId].push(d);
+  }
+  const stageOrder = [7, 6, 5, 4, 3];
+  const labels = {7: "Customer", 6: "Implementation", 5: "Contract Negotiation", 4: "Scoping", 3: "Demo"};
+  const subs = {
+    7: "signed · live & expanding",
+    6: "signed · deploying",
+    5: "terms agreed, papering",
+    4: "requirements + commercial scoping",
+    3: "prototype demo · evaluating fit",
+  };
+  let html = "";
+  for (const s of stageOrder) {
+    const items = byStage[s] || [];
+    if (!items.length) continue;
+    const items_sorted = [...items].sort((a,b) => b.anticipated - a.anticipated);
+    const total = items.reduce((acc,d) => acc + d.anticipated, 0);
+    html += `
+      <div class="stage-section">
+        <div class="stage-header">
+          <div class="stage-header-title">
+            <span class="stage-num">STAGE ${s}</span>${labels[s]}
+            <span style="font-size:12px;color:var(--muted);font-style:italic;font-family:'Inter Tight',sans-serif;font-weight:400;margin-left:8px;">${subs[s]}</span>
+          </div>
+          <div class="stage-header-meta">
+            <strong>${items.length}</strong> deal${items.length===1?'':'s'} · <strong>${fmtMoney(total)}</strong>
+          </div>
+        </div>
+        <div class="card-grid">
+          ${items_sorted.map(dealCard).join("")}
+        </div>
+      </div>
+    `;
+  }
+  document.getElementById("pipelineStages").innerHTML = html;
+}
+
+function renderLeads() {
+  document.getElementById("leadsMeta").innerHTML =
+    `<strong>${DATA.leads.length}</strong> qualified conversation${DATA.leads.length===1?'':'s'} · not yet sized`;
+  const html = DATA.leads
+    .sort((a,b)=>a.name.localeCompare(b.name))
+    .map(d => `
+      <div class="lead-card">
+        <div class="lead-card-name">${d.name}</div>
+        <div class="lead-card-type">${d.external_type === "Standard (platform + usage)" ? "STANDARD" : "CHANNEL / STRATEGIC"}</div>
+      </div>
+    `).join("");
+  document.getElementById("leadsGrid").innerHTML = html;
+}
+
+// ── Dashboard renderers ──
+function renderHero() {
+  const pipelineTotal = DATA.pipeline.reduce((s,d) => s + (+d.anticipated||0), 0);
+  const y2026 = DATA.pipeline.reduce((s,d) => s + yearContribution(d, 2026), 0);
+  const y2027 = DATA.pipeline.reduce((s,d) => s + yearContribution(d, 2027), 0);
+  const y2028 = DATA.pipeline.reduce((s,d) => s + yearContribution(d, 2028), 0);
+  const g26_27 = y2026 > 0 ? ((y2027 - y2026) / y2026 * 100) : 0;
+  const g27_28 = y2027 > 0 ? ((y2028 - y2027) / y2027 * 100) : 0;
+  const g26_28 = y2026 > 0 ? ((y2028 - y2026) / y2026 * 100) : 0;
+  const html = `
+    <div class="tile accent">
+      <div class="tile-label">Pipeline value</div>
+      <div class="tile-value">${fmtMoney(pipelineTotal)}</div>
+      <div class="tile-sub">Anticipated annual across ${DATA.pipeline.length} deals · excludes leads</div>
+    </div>
+    <div class="tile year-tile">
+      <div class="tile-label">2026 amortized</div>
+      <div class="tile-value">${fmtMoney(y2026)}</div>
+      <div class="tile-sub">Each deal prorated by close month — partial year only</div>
+    </div>
+    <div class="tile year-tile">
+      <div class="tile-label">2027 anticipated</div>
+      <div class="tile-value">${fmtMoney(y2027)}</div>
+      <div class="tile-sub"><span class="growth-arrow">▲ ${g26_27.toFixed(0)}%</span> vs 2026 · first full revenue year</div>
+    </div>
+    <div class="tile year-tile">
+      <div class="tile-label">2028 anticipated</div>
+      <div class="tile-value">${fmtMoney(y2028)}</div>
+      <div class="tile-sub"><span class="growth-arrow">▲ ${g27_28.toFixed(0)}%</span> vs 2027 · <span class="growth-arrow">▲ ${g26_28.toFixed(0)}%</span> vs 2026</div>
+    </div>
+  `;
+  document.getElementById("dashboardHero").innerHTML = html;
+}
+
+function renderYearChart() {
+  const STD = "Standard (platform + usage)";
+  const yearSums = {};
+  for (const y of DATA.years) {
+    let standard = 0, channel = 0;
+    for (const d of DATA.pipeline) {
+      const c = yearContribution(d, y);
+      if (d.external_type === STD) standard += c; else channel += c;
+    }
+    yearSums[y] = { standard, channel, total: standard + channel };
+  }
+  const maxV = Math.max(...Object.values(yearSums).map(s => s.total), 1);
+  // Nice round max
+  const step = Math.pow(10, Math.max(0, Math.floor(Math.log10(maxV))));
+  const niceMax = Math.ceil(maxV / step) * step;
+  const width = 880, height = 340;
+  const padL=70, padR=24, padT=30, padB=90;
+  const plotW = width - padL - padR;
+  const plotH = height - padT - padB;
+  const barW = 180;
+  const gap = (plotW - barW*3) / 4;
+  let grid = "";
+  for (let t = 0; t < 5; t++) {
+    const v = niceMax * t / 4;
+    const y = padT + plotH - (v / niceMax) * plotH;
+    grid += `<line x1="${padL}" y1="${y}" x2="${width-padR}" y2="${y}" stroke="rgba(26,26,26,0.08)"/><text x="${padL-8}" y="${y+4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9" fill="rgba(26,26,26,0.55)">${fmtMoney(v)}</text>`;
+  }
+  // Compute per-year totals + growth vs previous year
+  const totalArr = DATA.years.map(y => yearSums[y].total);
+  const growthVsPrev = DATA.years.map((y, i) => {
+    if (i === 0 || totalArr[i-1] <= 0) return null;
+    return ((totalArr[i] - totalArr[i-1]) / totalArr[i-1]) * 100;
+  });
+
+  let bars = "";
+  DATA.years.forEach((y_t, i) => {
+    const { standard, channel, total } = yearSums[y_t];
+    const x = padL + gap + i * (barW + gap);
+    const standardH = (standard / niceMax) * plotH;
+    const channelH  = (channel  / niceMax) * plotH;
+    const standardY = padT + plotH - standardH;
+    const channelY  = standardY - channelH;
+    if (standard > 0) {
+      bars += `<rect x="${x}" y="${standardY}" width="${barW}" height="${standardH}" fill="${COLOR_STD}" rx="3"/>`;
+      if (standardH > 22) bars += `<text x="${x+barW/2}" y="${standardY+standardH/2+5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#FFFFFF" font-weight="600">${fmtMoney(standard)}</text>`;
+    }
+    if (channel > 0) {
+      bars += `<rect x="${x}" y="${channelY}" width="${barW}" height="${channelH}" fill="${COLOR_CHN}" rx="3"/>`;
+      if (channelH > 22) bars += `<text x="${x+barW/2}" y="${channelY+channelH/2+5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#FFFFFF" font-weight="600">${fmtMoney(channel)}</text>`;
+    }
+    const topY = channel > 0 ? channelY : standardY;
+    bars += `<text x="${x+barW/2}" y="${topY-10}" text-anchor="middle" font-family="Fraunces, serif" font-size="22" font-weight="500" fill="#1a1a1a">${fmtMoney(total)}</text>`;
+    let sub;
+    if (y_t === 2026) sub = "AMORTIZED · PARTIAL YEAR";
+    else if (y_t === 2028) sub = `FULL YEAR + PER-DEAL YoY`;
+    else sub = "FULL YEAR · BASE";
+    bars += `<text x="${x+barW/2}" y="${padT+plotH+26}" text-anchor="middle" font-family="Fraunces, serif" font-size="20" font-weight="500" fill="#1a1a1a">${y_t}</text>`;
+    bars += `<text x="${x+barW/2}" y="${padT+plotH+46}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="rgba(26,26,26,0.55)" letter-spacing="0.05em">${sub}</text>`;
+    // Growth-vs-prior-year pill below sub-label
+    if (growthVsPrev[i] !== null) {
+      const pct = growthVsPrev[i];
+      const pillW = 78;
+      const pillX = x + barW/2 - pillW/2;
+      const pillY = padT + plotH + 54;
+      bars += `<rect x="${pillX}" y="${pillY}" width="${pillW}" height="16" rx="8" fill="${COLOR_STD}"/>`;
+      bars += `<text x="${x+barW/2}" y="${pillY + 12}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#FFFFFF">▲ ${pct.toFixed(0)}% YoY</text>`;
+    }
+  });
+
+  document.getElementById("yearChart").innerHTML =
+    `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">${grid}${bars}</svg>`;
+}
+
+function renderVerticalMix() {
+  // 4 vertical buckets in canonical order; only render those with at least 1 pipeline deal
+  const verticals = [
+    {key: "workforce", label: "Workforce & Higher Ed",        color: "#B8893A"},
+    {key: "clinical",  label: "Clinical & Healthcare",         color: "#6B6F3B"},
+    {key: "k12",       label: "K-12",                          color: "#6B8FB8"},
+    {key: "research",  label: "Research & Learning Science",   color: "#8A6FA8"},
+  ];
+  const rows = verticals
+    .map(v => {
+      const ds = DATA.pipeline.filter(d => d.vertical === v.key);
+      const arr = ds.reduce((s,d) => s + (+d.anticipated||0), 0);
+      return { ...v, count: ds.length, arr };
+    })
+    .filter(r => r.count > 0)
+    .sort((a,b) => b.arr - a.arr);
+
+  const width = 820, labelW = 260, barMax = 380, pad = 20, rowH = 60;
+  const height = pad + rows.length * (rowH + 16) + pad;
+  const maxV = Math.max(...rows.map(r => r.arr), 1);
+  const totalArr = rows.reduce((s,r) => s + r.arr, 0);
+
+  let body = "";
+  rows.forEach((r, i) => {
+    const y = pad + i * (rowH + 16);
+    const w = (r.arr / maxV) * barMax;
+    const pct = totalArr > 0 ? (r.arr / totalArr * 100) : 0;
+    body += `
+      <text x="${pad}" y="${y+22}" font-family="Inter Tight, sans-serif" font-size="13" font-weight="600" fill="#1a1a1a">${r.label}</text>
+      <text x="${pad}" y="${y+40}" font-family="JetBrains Mono, monospace" font-size="9" fill="rgba(26,26,26,0.55)" letter-spacing="0.05em">${r.count} DEAL${r.count===1?'':'S'} · ${pct.toFixed(0)}% OF PIPELINE $</text>
+      <rect x="${labelW}" y="${y+14}" width="${barMax}" height="${rowH-28}" fill="rgba(26,26,26,0.06)" rx="3"/>
+      <rect x="${labelW}" y="${y+14}" width="${w}" height="${rowH-28}" fill="${r.color}" rx="3"/>
+      <text x="${labelW+w+10}" y="${y+38}" font-family="Fraunces, serif" font-size="18" font-weight="500" fill="#1a1a1a">${fmtMoney(r.arr)}</text>
+    `;
+  });
+
+  document.getElementById("verticalMix").innerHTML =
+    `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">${body}</svg>`;
+}
+
+// ── Stage funnel (Pipeline view) ──
+function renderStageFunnel() {
+  const stageMeta = [
+    {id: 7, label: "Customer",             color: "#6B6F3B"},
+    {id: 6, label: "Implementation",       color: "#8B8E5C"},
+    {id: 5, label: "Contract Negotiation", color: "#B8893A"},
+    {id: 4, label: "Scoping",              color: "#C8472B"},
+    {id: 3, label: "Demo",                 color: "#E07A5F"},
+  ];
+  const dollarRows = stageMeta.map(s => {
+    const ds = DATA.pipeline.filter(d => d.stageId === s.id);
+    return {
+      ...s,
+      count: ds.length,
+      arr: ds.reduce((sum,d) => sum + (+d.anticipated||0), 0),
+      excluded: false,
+    };
+  }).filter(s => s.count > 0);
+
+  // Append Stage 2 Lead row in a hashed / muted style — not counted in $
+  const leadRow = {
+    id: 2,
+    label: "Lead",
+    color: "#B8893A",
+    count: DATA.leads.length,
+    arr: 0,
+    excluded: true,
+  };
+  const allRows = [...dollarRows, leadRow];
+
+  const maxArr = Math.max(...dollarRows.map(s => s.arr), 1);
+  // Full-width chart now — viewBox ~860 wide
+  const width = 860, rowH = 62, pad = 18;
+  const labelW = 220, valW = 130;
+  const barMax = width - labelW - valW - pad*2;
+  const height = pad + allRows.length * rowH + pad;
+
+  // SVG patterns for hashed lead row
+  const defs = `
+    <defs>
+      <pattern id="leadHash" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)">
+        <rect width="8" height="8" fill="rgba(184,137,58,0.10)"/>
+        <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(184,137,58,0.45)" stroke-width="1.2"/>
+      </pattern>
+    </defs>
+  `;
+
+  let body = "";
+  allRows.forEach((s, i) => {
+    const y = pad + i * rowH;
+    const yMid = y + rowH/2;
+
+    if (s.excluded) {
+      // Hashed lead row — visually distinct
+      body += `
+        <text x="${pad + labelW - 12}" y="${yMid - 4}" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="14" font-weight="600" fill="${s.color}">${s.label}</text>
+        <text x="${pad + labelW - 12}" y="${yMid + 12}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9" fill="rgba(26,26,26,0.55)" letter-spacing="0.05em">STAGE ${s.id} · EXCLUDED FROM $</text>
+        <rect x="${pad + labelW}" y="${y + 10}" width="${barMax}" height="${rowH - 26}" fill="url(#leadHash)" stroke="rgba(184,137,58,0.5)" stroke-width="1" stroke-dasharray="4,3" rx="3"/>
+        <text x="${pad + labelW + 16}" y="${yMid + 5}" font-family="Inter Tight, sans-serif" font-size="12" font-style="italic" fill="rgba(26,26,26,0.6)">qualified conversations, not yet sized</text>
+        <text x="${pad + labelW + barMax + 14}" y="${yMid - 2}" font-family="Fraunces, serif" font-size="22" font-weight="500" fill="${s.color}">${s.count}</text>
+        <text x="${pad + labelW + barMax + 14}" y="${yMid + 16}" font-family="JetBrains Mono, monospace" font-size="9" fill="rgba(26,26,26,0.55)" letter-spacing="0.05em">LEADS · NO $ YET</text>
+      `;
+    } else {
+      const w = (s.arr / maxArr) * barMax;
+      const pctOfPipe = (s.arr / dollarRows.reduce((acc,r) => acc+r.arr,0) * 100);
+      body += `
+        <text x="${pad + labelW - 12}" y="${yMid - 4}" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="14" font-weight="600" fill="#1a1a1a">${s.label}</text>
+        <text x="${pad + labelW - 12}" y="${yMid + 12}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9" fill="rgba(26,26,26,0.55)" letter-spacing="0.05em">STAGE ${s.id}</text>
+        <rect x="${pad + labelW}" y="${y + 10}" width="${barMax}" height="${rowH - 26}" fill="rgba(26,26,26,0.05)" rx="3"/>
+        <rect x="${pad + labelW}" y="${y + 10}" width="${w}" height="${rowH - 26}" fill="${s.color}" rx="3"/>
+        <text x="${pad + labelW + barMax + 14}" y="${yMid - 2}" font-family="Fraunces, serif" font-size="20" font-weight="500" fill="#1a1a1a">${fmtMoney(s.arr)}</text>
+        <text x="${pad + labelW + barMax + 14}" y="${yMid + 16}" font-family="JetBrains Mono, monospace" font-size="9" fill="rgba(26,26,26,0.55)" letter-spacing="0.05em">${s.count} DEAL${s.count===1?'':'S'} · ${pctOfPipe.toFixed(0)}% OF $</text>
+      `;
+    }
+  });
+
+  document.getElementById("stageFunnel").innerHTML =
+    `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">${defs}${body}</svg>`;
+}
+
+// ── Close timeline (REMOVED — funnel is full-width now) ──
+function _renderCloseTimeline_unused() {
+  // Use a 12-month axis from current month through next year
+  const startY = 2026, startM = 6;  // June 2026
+  const months = 12;
+  const monthLabels = ["Jun '26","Jul","Aug","Sep","Oct","Nov","Dec","Jan '27","Feb","Mar","Apr","May"];
+  const width = 460, height = 220;
+  const padL = 30, padR = 20, padT = 24, padB = 50;
+  const plotW = width - padL - padR;
+  const plotH = height - padT - padB;
+
+  function monthIndex(dStr) {
+    if (!dStr || dStr === "TBD") return null;
+    const y = parseInt(dStr.slice(0,4));
+    const m = parseInt(dStr.slice(5,7));
+    if (isNaN(y) || isNaN(m)) return null;
+    return (y - startY) * 12 + (m - startM);
+  }
+
+  // X axis ticks
+  let axis = "";
+  for (let i = 0; i < months; i++) {
+    const x = padL + (i / (months - 1)) * plotW;
+    axis += `<line x1="${x}" y1="${padT + plotH}" x2="${x}" y2="${padT + plotH + 5}" stroke="rgba(26,26,26,0.3)"/>`;
+    axis += `<text x="${x}" y="${padT + plotH + 18}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="rgba(26,26,26,0.55)">${monthLabels[i]}</text>`;
+  }
+  // Horizontal axis line
+  axis += `<line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="rgba(26,26,26,0.25)"/>`;
+
+  // Plot each deal
+  const maxArr = Math.max(...DATA.pipeline.map(d => +d.anticipated || 0), 1);
+  // Track placed positions to avoid heavy overlap (simple jitter by index per month)
+  const monthBuckets = {};
+  const items = [];
+  for (const d of DATA.pipeline) {
+    const mi = monthIndex(d.contract_start);
+    if (mi === null || mi < 0 || mi >= months) continue;
+    if (!monthBuckets[mi]) monthBuckets[mi] = 0;
+    const stackIdx = monthBuckets[mi]++;
+    items.push({ d, mi, stackIdx });
+  }
+  let dots = "";
+  for (const { d, mi, stackIdx } of items) {
+    const x = padL + (mi / (months - 1)) * plotW;
+    // Bubble radius scales with anticipated; min 6, max 22
+    const r = 6 + ((+d.anticipated || 0) / maxArr) * 16;
+    // Stack vertically — center on plot midline with jitter
+    const baseY = padT + plotH / 2;
+    const y = baseY + (stackIdx % 2 === 0 ? 1 : -1) * Math.floor(stackIdx / 2 + 1) * 18;
+    const color = d.external_type === "Standard (platform + usage)" ? "#6B6F3B" : "#C8472B";
+    const stroke = d.isSigned ? "#1a1a1a" : color;
+    const strokeW = d.isSigned ? 2 : 0;
+    const fillOpacity = d.isSigned ? 0.85 : 0.55;
+    dots += `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity="${fillOpacity}" stroke="${stroke}" stroke-width="${strokeW}">
+      <title>${d.name} · ${fmtMoney(d.anticipated)} · closes ${d.contract_start}</title>
+    </circle>`;
+    // Label only the biggest bubbles to avoid clutter
+    if (r > 14) {
+      const truncName = d.name.length > 14 ? d.name.slice(0, 12) + "…" : d.name;
+      dots += `<text x="${x}" y="${y + 3}" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" font-weight="600" fill="#FFFFFF" pointer-events="none">${truncName}</text>`;
+    }
+  }
+
+  document.getElementById("closeTimeline").innerHTML =
+    `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">${axis}${dots}</svg>`;
+}
+
+// ── Per-deal year-revenue table (hard $ inputs) ──
+function impliedYoYStr(c27, c28) {
+  if (c27 <= 0) return '<span class="implied-yoy">—</span>';
+  const pct = (c28 - c27) / c27 * 100;
+  const arrow = pct >= 0 ? '▲' : '▼';
+  const cls = pct >= 0 ? 'implied-yoy' : 'implied-yoy negative';
+  return `<span class="${cls}">${arrow} ${Math.abs(pct).toFixed(0)}%</span>`;
+}
+
+function renderGrowthTable() {
+  const items = [...DATA.pipeline].sort((a,b) => b.anticipated - a.anticipated);
+  let body = "";
+  for (const d of items) {
+    const c26 = DEAL_YEAR[d.id][2026];
+    const c27 = DEAL_YEAR[d.id][2027];
+    const c28 = DEAL_YEAR[d.id][2028];
+    const chipClass = d.external_type === "Standard (platform + usage)" ? "standard" : "channel";
+    const chipShort = chipClass === "standard" ? "Standard" : "Channel";
+    const signedDot = d.isSigned ? '<span class="signed-dot"></span>' : '';
+    body += `
+      <tr>
+        <td class="deal-cell">${signedDot}${d.name}</td>
+        <td class="type-cell"><span class="dt-chip ${chipClass}">${chipShort}</span></td>
+        <td class="right">${fmtMoney(d.anticipated)}</td>
+        <td class="right yr-cell yr-locked yr-locked-26">${fmtMoney(c26)}</td>
+        <td class="right yr-cell yr-locked">${fmtMoney(c27)}</td>
+        <td class="right yr-cell yr-locked yr-locked-28">${fmtMoney(c28)}</td>
+        <td class="right yr-cell">${impliedYoYStr(c27, c28)}</td>
+      </tr>
+    `;
+  }
+  document.getElementById("growthTableBody").innerHTML = body;
+  refreshGrowthFooter();
+}
+
+function refreshGrowthFooter() {
+  let t26 = 0, t27 = 0, t28 = 0, tBase = 0;
+  for (const d of DATA.pipeline) {
+    t26 += yearContribution(d, 2026);
+    t27 += yearContribution(d, 2027);
+    t28 += yearContribution(d, 2028);
+    tBase += (+d.anticipated||0);
+  }
+  const g27_28 = t27 > 0 ? ((t28 - t27) / t27 * 100) : 0;
+  const foot = `
+    <tr>
+      <td colspan="3">PIPELINE TOTAL</td>
+      <td class="right yr-cell" style="font-family:'JetBrains Mono',monospace;font-weight:700;">${fmtMoney(t26)}</td>
+      <td class="right yr-cell" style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--olive);">${fmtMoney(t27)}</td>
+      <td class="right yr-cell" style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--accent);">${fmtMoney(t28)}</td>
+      <td class="right yr-cell">${impliedYoYStr(t27, t28)}</td>
+    </tr>
+  `;
+  document.getElementById("growthTableFoot").innerHTML = foot;
+}
+
+// ── Compound Dashboard re-render ──
+function renderDashboard() {
+  renderHero();
+  renderYearChart();
+  renderVerticalMix();
+  renderGrowthTable();
+}
+
+// ── Deal detail modal ──
+const STAGE_DESCRIPTION = {
+  3: "Prototype Demo — customer-specific demo built; evaluating fit. Real deal-size estimate attached.",
+  4: "Scoping & Terms — use case, success criteria, stakeholders, commercial structure all aligned.",
+  5: "Contract Negotiation — substantive terms agreed; paper in motion (MSA, SOW, redlines).",
+  6: "Implementation — contract signed, customer paying, team actively deploying.",
+  7: "Customer & Expansion — steady-state recurring use; renewal + expansion motion.",
+};
+
+function dealById(id) {
+  return DATA.pipeline.find(d => d.id === id) || DATA.leads.find(d => d.id === id);
+}
+
+function openDealModal(dealId) {
+  const d = dealById(dealId);
+  if (!d) return;
+
+  const c26 = DEAL_YEAR[d.id]?.[2026] ?? 0;
+  const c27 = DEAL_YEAR[d.id]?.[2027] ?? 0;
+  const c28 = DEAL_YEAR[d.id]?.[2028] ?? 0;
+
+  const stageDesc = STAGE_DESCRIPTION[d.stageId] || d.stageSub || "";
+  const chipClass = d.external_type === "Standard (platform + usage)" ? "standard" : "channel";
+  const typeLabel = d.external_type;
+  const signedDot = d.isSigned ? '<span class="signed-dot" title="Signed"></span>' : '';
+
+  // Status copy
+  const statusLine = d.isSigned
+    ? `<strong>Signed</strong> · ${d.stageLabel}`
+    : `<strong>${d.stageLabel}</strong> · ${stageDesc}`;
+
+  // Type explainer copy (compact version of the Pricing model card)
+  const typeExplainer = chipClass === "standard"
+    ? `<strong>Standard deal.</strong> Annual ARR = Platform fee + Usage. Direct customer engagement; predictable annual platform fee with usage scaling alongside adoption.`
+    : `<strong>Channel / reseller / strategic deal.</strong> Annual ARR = Base platform fee + (per-client platform fee × clients) + Usage. Partner-mediated — starts smaller, compounds as the partner's client base onboards.`;
+
+  // Implied YoY 27→28
+  const yoyHtml = impliedYoYStr(c27, c28);
+
+  // Close-month / amortization context for 2026
+  const closeStr = d.contract_start === "TBD" ? "TBD" : d.contract_start;
+  let amortSub = "";
+  const cs = parseDate(d.contract_start);
+  if (cs) {
+    if (cs.y === 2026) {
+      const monthsRem = Math.max(0, 13 - cs.m);
+      amortSub = `${monthsRem} mo of ${cs.y}`;
+    } else if (cs.y < 2026) {
+      amortSub = `full year`;
+    } else {
+      amortSub = `not yet closing in 2026`;
+    }
+  }
+
+  const descriptionBlock = d.description
+    ? `<div class="modal-description">${escapeHtml(d.description)}</div>`
+    : '';
+
+  const html = `
+    <div class="modal-eyebrow">Deal detail</div>
+    <h2 class="modal-title" id="modalTitle">${signedDot}${d.name}</h2>
+    <div class="modal-stage-line">${statusLine}</div>
+    ${descriptionBlock}
+
+    <div class="modal-section">
+      <div class="modal-section-eyebrow">Commercial</div>
+      <div class="modal-detail-grid">
+        <div class="modal-field">
+          <div class="modal-field-label">Deal type</div>
+          <div class="modal-field-value"><span class="dt-chip ${chipClass}" style="font-size:11px;padding:3px 9px;">${typeLabel}</span></div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-label">Vertical</div>
+          <div class="modal-field-value">${d.vertical_label || "—"}</div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-label">Base annual ARR</div>
+          <div class="modal-field-value money">${fmtMoney(d.anticipated || 0)}</div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-label">Contract term</div>
+          <div class="modal-field-value">${d.term_years || 1} year${(d.term_years || 1) === 1 ? '' : 's'}</div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-label">Est. close date</div>
+          <div class="modal-field-value">${closeStr}</div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-label">Stage</div>
+          <div class="modal-field-value">Stage ${d.stageId} · ${d.stageLabel}</div>
+        </div>
+      </div>
+      <div class="modal-type-explainer ${chipClass}">${typeExplainer}</div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-eyebrow">Revenue forecast · per calendar year</div>
+      <div class="modal-year-grid">
+        <div class="modal-year-tile y26">
+          <div class="modal-year-tile-label">2026 amortized</div>
+          <div class="modal-year-tile-value">${fmtMoney(c26)}</div>
+          <div class="modal-year-tile-sub">${amortSub}</div>
+        </div>
+        <div class="modal-year-tile">
+          <div class="modal-year-tile-label">2027 full year</div>
+          <div class="modal-year-tile-value">${fmtMoney(c27)}</div>
+          <div class="modal-year-tile-sub">first full revenue year</div>
+        </div>
+        <div class="modal-year-tile y28">
+          <div class="modal-year-tile-label">2028 projected</div>
+          <div class="modal-year-tile-value">${fmtMoney(c28)}</div>
+          <div class="modal-year-tile-sub">workbook value or +YoY default</div>
+        </div>
+      </div>
+      <div class="modal-yoy-line">Implied YoY 2027 → 2028: ${yoyHtml}</div>
+    </div>
+  `;
+
+  document.getElementById("modalContent").innerHTML = html;
+  const backdrop = document.getElementById("modalBackdrop");
+  backdrop.classList.add("open");
+  backdrop.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal() {
+  const backdrop = document.getElementById("modalBackdrop");
+  backdrop.classList.remove("open");
+  backdrop.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+
+// ── Tab switching ──
+function showView(view) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + view));
+}
+
+// ── Wire up ──
+document.addEventListener("DOMContentLoaded", () => {
+  initDealYear();
+  renderTimestamp();
+  // Pipeline view
+  renderPipelineSummary();
+  renderStageFunnel();
+  renderPipelineStages();
+  renderLeads();
+  // Dashboard view
+  renderDashboard();
+
+  // Tab nav
+  document.querySelectorAll(".tab-btn").forEach(b => {
+    b.addEventListener("click", () => showView(b.dataset.view));
+  });
+
+  // Deal card → open modal (delegated so it works after re-renders)
+  document.addEventListener("click", (e) => {
+    const card = e.target.closest(".deal-card");
+    if (card && card.dataset.dealId) {
+      openDealModal(card.dataset.dealId);
+    }
+  });
+  // Keyboard support: Enter or Space on a focused card
+  document.addEventListener("keydown", (e) => {
+    if (e.target.classList && e.target.classList.contains("deal-card") &&
+        (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      openDealModal(e.target.dataset.dealId);
+    }
+    if (e.key === "Escape") closeModal();
+  });
+  // Close handlers
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+    if (e.target.id === "modalBackdrop") closeModal();
+  });
+});
+</script>
+</body>
+</html>
